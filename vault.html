@@ -1,0 +1,114 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vault</title>
+<style>
+ *{box-sizing:border-box}
+ body{
+   background:#0b0614;color:#d9ffe6;font-family:ui-monospace,Menlo,monospace;
+   max-width:640px;margin:0 auto;padding:3rem 1rem;min-height:100vh;
+   background-image:radial-gradient(55rem 30rem at 50% -8rem,#0f3a2a 0%,transparent 70%);
+ }
+ h1{font-size:1.6rem;margin:0 0 .3rem}
+ .panel,.reveal{
+   background:linear-gradient(160deg,#10231a,#0a160f);
+   border:1px solid #1f6b47;border-radius:16px;padding:1.3rem 1.5rem;margin:1rem 0;
+   box-shadow:0 20px 44px -24px #2bff9566;animation:rise .5s ease both;
+ }
+ textarea,input{
+   width:100%;background:#0a160f;color:#d9ffe6;border:1px solid #1f6b47;
+   border-radius:10px;padding:.6rem;margin:.3rem 0;font-family:inherit;font-size:.9rem;
+ }
+ textarea{resize:vertical}
+ input:focus{outline:none;border-color:#2bff95;box-shadow:0 0 0 3px #2bff9533}
+ button.go,a.b{
+   cursor:pointer;display:block;width:100%;text-align:center;text-decoration:none;
+   border:0;border-radius:10px;padding:.8rem;margin:.5rem 0;font-weight:700;
+   font-family:inherit;font-size:.95rem;color:#06130d;
+   background:linear-gradient(90deg,#2bff95,#5bffc2);
+   box-shadow:0 8px 24px -8px #2bff95aa;transition:transform .12s ease;
+ }
+ button.go:hover,a.b:hover{transform:translateY(-2px)}
+ .dim{opacity:.6;font-size:.82rem;line-height:1.5}
+ .dim b{color:#8affc8;word-break:break-all}
+ .spec{
+   background:#0a160f;border:1px dashed #1f6b47;border-radius:10px;
+   padding:.7rem .9rem;margin:.6rem 0;font-size:.8rem;
+ }
+ .reveal h2{color:#ff7ac0;font-size:1.35rem;margin:.1rem 0 .8rem}
+ .reveal p{line-height:1.6;margin:.5rem 0}
+ .reveal .lbl{opacity:.5;font-size:.72rem;letter-spacing:.5px;text-transform:uppercase}
+ #song{
+   position:fixed;top:1rem;right:1rem;z-index:9;cursor:pointer;
+   font-family:inherit;font-size:.8rem;font-weight:700;color:#06130d;
+   border:0;border-radius:999px;padding:.45rem .9rem;
+   background:linear-gradient(90deg,#2bff95,#5bffc2);box-shadow:0 6px 18px -6px #2bff95aa;
+ }
+ #song.muted{background:#12271c;color:#8affc8;border:1px solid #1f6b47}
+ #msg{min-height:1.2rem}
+ @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style></head>
+<body>
+<div id="app"></div>
+<script>
+const BLOB="DnZhn8zE39IWefU1TS8T2ZJjaVGn5NIxpnYn+KLic/iGRJT0ppgLcIM9z5blthDmWay+Yg2kaLEOsAVVIjg6oJgwvqLXCA4HW67s4yJ1+moPTKVheubKDIcfJJkI8VvXMyBTwh0pmpL1Q0D4EpNuhqydyVfqpz+64d3Z3qbc/rT41zYGOLw961GT1CWMVdDnp2iTgtiHmeZdY5gHpJ5ki0GtPJAhmbAafas6z8+Rhm6YT0uxSE/WZmXJHT68uzjSJ8Zxeu0YoH6Iyaa/Yot9XANdWaUIVZsoHvxWKUqsmruV1xhv8Ua8RXtYKo0j+MvkuOP3hD5yDPNDS/1oLfMLzXDaslwKKhmJGos7sH6ZR7F0trMAlGbfujsfVtu2qvi410jbHD61bOXDsxtY4zXhrjEXKzZSqpGQr/SB6p91JtSeWxaVZ6GJImSh4NplcuqFfIS3eV7lkhMVT4n//ZPc85fGm+EpnJmBUbLGCHqozu4Mk6X2/dmKEEjlScLhcayX2Eij28oByM3DxuDUQ5Q2d/WA0g+/k/t5DtEFOKoaVOSqYgFRM4I7G5xhHoxrsGbF+UYbIYG9Rh9yFvtni75WjwgkKyPoVDPOm7tb+wmNAW8NpWPzYrNEBLL3zLiBWBQXFV3UI4ccHmTYpTq8i3g4nrXiSOkY3DEWzL105yS6KU4ABzEVT9BTNl0B5jkJCcck+WHqYRupQgJ4AvgE+LHZC/rRlOmRb8ZSsMmw3AWwxNrm8A46ihhRcPpEL9JGWXNMh8yhhCBfAxFoBmfT61oCHjk0vE+nFfm0qyx93gAza7GrBnRdqkc+X+dyafYLoKu7CelLZkg+6gD+ZTq2cvpNVA0gzTtJUx+J3vDZjSwp937CtQm0OIuz5cAbbWfEfq+iYBqFVJtgax4xNyZfHJutGI1CPAiqbAifgcVNQTPT+BdVHGAM+q3w67C6B17arLiyVeDMXQ2DnQnjAn2iNF6mTWT6+OEy8XvG3H7+GSKftE2TVaGhNzudGYAqNuV5zbGyD9CeThFO677TfsZuzhPbSQgZt9jOjq+/eyQElkYSZAA1r3g/TxHtZBU1WJ8thgbLp47a+CtosdTZEWMGTDD2SoKlgZMgy3jrZ7nDe+tidbJ6Kxc6dIaD4SgTFAaHZ6oAPvqt/a6aM4EJxpf5gTSlQHOaSxUMWsc30wNm8CEEqcWJaNfyqq+NrNJpTA==";
+const SHA1="e287f35a9a82d1143207c9c0e7e5a7878024792c";
+const SONG="idilio.mp3";
+let audio=null;
+const enc=new TextEncoder(),dec=new TextDecoder();
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function key(pass,salt){
+  const m=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
+}
+const app=document.getElementById("app");
+if(!/(?:^|; )role=admin(?:;|$)/.test(document.cookie)){
+  app.innerHTML='<div class="panel"><h1>403</h1><p class="dim">Nice try. Try harder (but not too hard).</p></div>';
+} else {
+  app.innerHTML=`<h1>🔐 Backstage Vault</h1>
+  <div class="panel">
+    <p class="dim">Payload is AES-GCM, key derived via PBKDF2 from a passphrase.</p>
+    <div class="spec"><span class="dim">Passphrase SHA-1</span><br><b>${SHA1}</b></div>
+    <p class="dim">💡 Hint: the song that makes me smile. One word, lowercase.</p>
+    <textarea rows="4" readonly>${BLOB}</textarea>
+    <input id="pw" placeholder="passphrase" autocomplete="off">
+    <button class="go" onclick="unlock()">Decrypt →</button>
+    <div id="msg" class="dim"></div>
+  </div>
+  <div id="r"></div>`;
+}
+async function unlock(){
+  try{
+    const all=unb64(BLOB);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(16,28)},await key(pw.value.trim(),all.slice(0,16)),all.slice(28));
+    show(JSON.parse(dec.decode(pt)));
+  }catch(e){ msg.textContent="Decryption failed. Hashcat is your friend 🐥"; }
+}
+function playSong(){
+  audio=new Audio(SONG);
+  audio.loop=true; audio.volume=0.35;
+  audio.play().catch(()=>{});
+  const t=document.createElement("button");
+  t.id="song";
+  const label=()=>{ t.textContent=audio.muted?"🔇 song off":"🔊 idilio"; t.classList.toggle("muted",audio.muted); };
+  t.onclick=()=>{ audio.muted=!audio.muted; label(); };
+  label(); document.body.append(t);
+}
+function show(d){
+  document.querySelector(".panel").remove();
+  playSong();
+  const r=document.getElementById("r");
+  r.className="reveal";
+  const h=document.createElement("h2"); h.textContent=d.title; r.append(h);
+  d.body.forEach(l=>{const p=document.createElement("p"); p.textContent=l; r.append(p);});
+  if(d.choices.length){
+    const lbl=document.createElement("p"); lbl.className="lbl"; lbl.textContent="Your move"; r.append(lbl);
+  }
+  d.choices.forEach(c=>{
+    const a=document.createElement("a"); a.className="b"; a.textContent=c.label;
+    a.href="https://wa.me/"+d.phone+"?text="+encodeURIComponent(c.msg); r.append(a);
+  });
+}
+</script>
+</body></html>
